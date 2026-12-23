@@ -85,18 +85,33 @@ class Player {
     this.onGround = false;
     this.facing = 1;
     this.animTime = 0;
+    this.moveVelocity = 0;
+    this.coyoteTime = 0;
+    this.jumpBuffer = 0;
   }
 
   update(dt, platforms) {
     const left = Input.down("ArrowLeft") || Input.down("KeyA");
     const right = Input.down("ArrowRight") || Input.down("KeyD");
-    this.vx = (right ? 1 : 0) - (left ? 1 : 0);
-    if (this.vx) this.facing = Math.sign(this.vx);
-    this.vx *= this.speed;
+    const moveDirection = (right ? 1 : 0) - (left ? 1 : 0);
+    const targetVelocity = moveDirection * this.speed;
+    const acceleration = moveDirection ? 1550 : 2050;
+    this.moveVelocity += Math.max(-acceleration * dt, Math.min(acceleration * dt, targetVelocity - this.moveVelocity));
+    this.vx = this.moveVelocity;
+    if (moveDirection) this.facing = moveDirection;
 
-    if ((Input.consume("ArrowUp") || Input.consume("KeyW") || Input.consume("Space")) && this.onGround) {
+    if (Input.consume("ArrowUp") || Input.consume("KeyW") || Input.consume("Space")) {
+      this.jumpBuffer = 0.12;
+    } else {
+      this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+    }
+
+    this.coyoteTime = this.onGround ? 0.12 : Math.max(0, this.coyoteTime - dt);
+    if (this.jumpBuffer > 0 && this.coyoteTime > 0) {
       this.vy = -this.jump;
       this.onGround = false;
+      this.coyoteTime = 0;
+      this.jumpBuffer = 0;
     }
 
     this.vy += 1250 * dt;
