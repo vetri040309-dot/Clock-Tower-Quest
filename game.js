@@ -576,6 +576,7 @@ class Game {
     this.particles = [];
     this.transitionTime = 0.6;
     this.hazardFlash = 0;
+    this.feedbacks = [];
     this.loadSettings();
     requestAnimationFrame(t => this.loop(t));
   }
@@ -604,6 +605,7 @@ class Game {
     this.timeRemaining = index === 0 ? 150 : 120;
     this.transitionTime = 0.6;
     this.particles = [];
+    this.feedbacks = [];
     this.state = "playing";
   }
 
@@ -634,6 +636,11 @@ class Game {
         p.life -= dt;
       });
       this.particles = this.particles.filter(p => p.life > 0);
+      this.feedbacks.forEach(f => {
+        f.y -= 26 * dt;
+        f.life -= dt;
+      });
+      this.feedbacks = this.feedbacks.filter(f => f.life > 0);
       if (!this.level.isComplete()) {
         this.timeRemaining = Math.max(0, this.timeRemaining - dt);
         if (this.timeRemaining <= 0) {
@@ -677,6 +684,14 @@ class Game {
             target.progress = Math.max(0, target.progress - 8);
             target.feedback = "MISS";
           }
+          this.feedbacks.push({
+            x: target.x + 27,
+            y: target.y - 8,
+            text: target.feedback,
+            life: 0.9,
+            color: target.feedback === "PERFECT" ? "#7ee2a8" :
+              target.feedback === "GOOD" ? "#f4c96b" : "#ff7567"
+          });
           if (target.progress >= 100) {
             target.progress = 100;
             target.repaired = true;
@@ -822,6 +837,15 @@ class Game {
     this.particles.forEach(p => {
       ctx.fillStyle = `rgba(244,201,107,${Math.min(1, p.life * 2)})`;
       ctx.fillRect(p.x, p.y, 4, 4);
+    });
+    this.feedbacks.forEach(f => {
+      ctx.globalAlpha = Math.min(1, f.life * 2);
+      ctx.fillStyle = f.color;
+      ctx.font = "bold 16px Georgia";
+      ctx.textAlign = "center";
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.textAlign = "left";
+      ctx.globalAlpha = 1;
     });
     this.player.draw();
 
