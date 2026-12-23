@@ -447,6 +447,8 @@ class Game {
     this.completionAwarded = false;
     this.timeRemaining = 150;
     this.audio = new AudioSystem();
+    this.particles = [];
+    this.transitionTime = 0.6;
     this.loadSettings();
     requestAnimationFrame(t => this.loop(t));
   }
@@ -473,6 +475,8 @@ class Game {
     this.completedFlash = 0;
     this.completionAwarded = false;
     this.timeRemaining = index === 0 ? 150 : 120;
+    this.transitionTime = 0.6;
+    this.particles = [];
     this.state = "playing";
   }
 
@@ -486,6 +490,14 @@ class Game {
 
   update(dt) {
     if (this.state === "playing") {
+      this.transitionTime = Math.max(0, this.transitionTime - dt);
+      this.particles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        p.life -= dt;
+      });
+      this.particles = this.particles.filter(p => p.life > 0);
       if (!this.level.isComplete()) {
         this.timeRemaining = Math.max(0, this.timeRemaining - dt);
         if (this.timeRemaining <= 0) {
@@ -532,6 +544,15 @@ class Game {
             target.flash = 1;
             this.hud.addRepair(target.feedback);
             this.audio.repair(target.feedback === "PERFECT");
+            for (let i = 0; i < 12; i++) {
+              this.particles.push({
+                x: target.x + 27,
+                y: target.y + 32,
+                vx: (Math.random() - 0.5) * 100,
+                vy: -40 - Math.random() * 90,
+                life: 0.5 + Math.random() * 0.5
+              });
+            }
           }
         }
       }
@@ -655,7 +676,16 @@ class Game {
     this.level.drawPlatforms();
     this.level.drawHazards();
     this.level.drawTargets();
+    this.particles.forEach(p => {
+      ctx.fillStyle = `rgba(244,201,107,${Math.min(1, p.life * 2)})`;
+      ctx.fillRect(p.x, p.y, 4, 4);
+    });
     this.player.draw();
+
+    if (this.transitionTime > 0) {
+      ctx.fillStyle = `rgba(244,201,107,${this.transitionTime * 0.12})`;
+      ctx.fillRect(0, 0, W, H);
+    }
 
     let showPrompt = false;
     for (const target of this.level.targets) {
