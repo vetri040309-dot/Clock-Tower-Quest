@@ -31,6 +31,42 @@ const overlap = (a, b) =>
   a.x < b.x + b.w && a.x + a.w > b.x &&
   a.y < b.y + b.h && a.y + a.h > b.y;
 
+class AudioSystem {
+  constructor() {
+    this.context = null;
+  }
+
+  ensureContext() {
+    if (!this.context) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) this.context = new AudioContext();
+    }
+    if (this.context && this.context.state === "suspended") this.context.resume();
+  }
+
+  tone(frequency, duration, type = "sine", volume = 0.05) {
+    if (!game.settings.sound) return;
+    this.ensureContext();
+    if (!this.context) return;
+    const oscillator = this.context.createOscillator();
+    const gain = this.context.createGain();
+    oscillator.frequency.value = frequency;
+    oscillator.type = type;
+    gain.gain.setValueAtTime(volume, this.context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.context.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(this.context.destination);
+    oscillator.start();
+    oscillator.stop(this.context.currentTime + duration);
+  }
+
+  movement() { this.tone(110, 0.04, "triangle", 0.018); }
+  gear() { this.tone(220, 0.10, "square", 0.025); }
+  repair(perfect) { this.tone(perfect ? 660 : 440, perfect ? 0.18 : 0.10, "triangle", 0.055); }
+  victory() { [440, 554, 659].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, "triangle", 0.06), i * 140)); }
+  failure() { [180, 150, 120].forEach((f, i) => setTimeout(() => this.tone(f, 0.24, "sawtooth", 0.04), i * 160)); }
+}
+
 class Player {
   constructor() {
     this.spawn = { x: 64, y: 398 };
@@ -410,6 +446,7 @@ class Game {
     this.instructionsScroll = 0;
     this.completionAwarded = false;
     this.timeRemaining = 150;
+    this.audio = new AudioSystem();
     this.loadSettings();
     requestAnimationFrame(t => this.loop(t));
   }
@@ -453,6 +490,7 @@ class Game {
         this.timeRemaining = Math.max(0, this.timeRemaining - dt);
         if (this.timeRemaining <= 0) {
           this.state = "defeat";
+          this.audio.failure();
         }
       }
       this.player.update(dt, this.level.platforms);
@@ -493,6 +531,7 @@ class Game {
             target.repaired = true;
             target.flash = 1;
             this.hud.addRepair(target.feedback);
+            this.audio.repair(target.feedback === "PERFECT");
           }
         }
       }
@@ -505,7 +544,10 @@ class Game {
         }
         if (Input.consume("Enter")) {
           if (this.levelIndex === 0) this.startLevel(1);
-          else this.state = "victory";
+            else {
+              this.state = "victory";
+              this.audio.victory();
+            }
         }
       }
     }
