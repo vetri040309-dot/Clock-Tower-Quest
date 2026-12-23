@@ -771,8 +771,9 @@ class Game {
     ctx.fillText("THE CLOCK TOWER IS SAVED", 480, 210);
     ctx.fillStyle = "#e8dfc1";
     ctx.font = "22px Georgia";
-    ctx.fillText(`Final Score: ${this.hud.score + 500}`, 480, 270);
-    this.drawButton(390, 330, 180, 44, "MAIN MENU");
+    ctx.fillText(`Final Score: ${this.hud.score}`, 480, 270);
+    this.drawButton(390, 330, 180, 44, "REPLAY");
+    this.drawButton(390, 382, 180, 44, "MAIN MENU");
     ctx.textAlign = "left";
   }
 }
@@ -802,7 +803,8 @@ canvas.addEventListener("click", event => {
       game.saveSettings();
     } else if (p.x >= 390 && p.x <= 570 && p.y >= 320 && p.y <= 364) game.state = "menu";
   } else if (game.state === "victory") {
-    if (p.x >= 390 && p.x <= 570 && p.y >= 330 && p.y <= 374) game.state = "menu";
+    if (p.x >= 390 && p.x <= 570 && p.y >= 330 && p.y <= 374) game.startLevel(0);
+    else if (p.x >= 390 && p.x <= 570 && p.y >= 382 && p.y <= 426) game.state = "menu";
   } else if (game.state === "defeat") {
     if (p.x >= 390 && p.x <= 570 && p.y >= 320 && p.y <= 364) game.startLevel(game.levelIndex);
     else if (p.x >= 390 && p.x <= 570 && p.y >= 372 && p.y <= 416) game.state = "menu";
