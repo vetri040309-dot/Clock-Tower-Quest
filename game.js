@@ -88,6 +88,8 @@ class Player {
     this.moveVelocity = 0;
     this.coyoteTime = 0;
     this.jumpBuffer = 0;
+    this.animationState = "idle";
+    this.isRepairing = false;
   }
 
   update(dt, platforms) {
@@ -132,6 +134,15 @@ class Player {
       this.vy = 0;
     }
     this.animTime += dt;
+    if (!this.onGround) {
+      this.animationState = "jump";
+    } else if (this.isRepairing) {
+      this.animationState = "repair";
+    } else if (Math.abs(this.moveVelocity) > 12) {
+      this.animationState = "walk";
+    } else {
+      this.animationState = "idle";
+    }
   }
 
   resolvePlatforms(platforms, axis) {
@@ -158,9 +169,10 @@ class Player {
     ctx.translate(this.x + this.w / 2, this.y);
     ctx.scale(this.facing, 1);
 
-    const stride = this.onGround && Math.abs(this.vx) > 5
-      ? Math.sin(this.animTime * 10) * 3
-      : 0;
+    const stride = this.animationState === "walk" ? Math.sin(this.animTime * 10) * 3 : 0;
+    const idleBob = this.animationState === "idle" ? Math.sin(this.animTime * 2.4) * 1.2 : 0;
+    const jumpPose = this.animationState === "jump" ? -4 : 0;
+    ctx.translate(0, idleBob + jumpPose);
     ctx.fillStyle = "#d7a85d";
     ctx.fillRect(-11, 7, 22, 15);
     ctx.fillStyle = "#8b4f2d";
@@ -176,6 +188,14 @@ class Player {
     ctx.fillRect(3, 38, 9, 10 - stride);
     ctx.fillStyle = "#f1c4a0";
     ctx.fillRect(11, 19, 6, 15);
+    if (this.animationState === "repair") {
+      ctx.fillStyle = "#f4c96b";
+      ctx.save();
+      ctx.translate(14, 22);
+      ctx.rotate(-0.7 + Math.sin(this.animTime * 8) * 0.15);
+      ctx.fillRect(0, 0, 18, 5);
+      ctx.restore();
+    }
     ctx.restore();
   }
 }
@@ -540,6 +560,7 @@ class Game {
       }
       this.player.update(dt, this.level.platforms);
       this.level.update(dt);
+      this.player.isRepairing = false;
 
       for (const h of this.level.hazards) {
         if (overlap(CollisionSystem.getBounds(this.player),
@@ -558,6 +579,7 @@ class Game {
           Rect(target.x, target.y, target.w, target.h)
         );
         target.active = near;
+        if (near && Input.down("KeyE")) this.player.isRepairing = true;
         if (near && Input.consume("KeyE")) {
           const perfect = target.precision >= 0.52 && target.precision <= 0.72;
           const valid = target.precision >= 0.46 && target.precision <= 0.78;
