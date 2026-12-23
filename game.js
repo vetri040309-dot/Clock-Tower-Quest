@@ -184,7 +184,10 @@ class Level {
       repaired: false,
       progress: 0,
       flash: 0,
-      active: false
+      active: false,
+      precision: 0,
+      precisionDirection: 1,
+      feedback: ""
     }));
     this.hazards = (config.hazards || []).map(h => ({
       ...h,
@@ -200,6 +203,9 @@ class Level {
       t.progress = 0;
       t.flash = 0;
       t.active = false;
+      t.precision = 0;
+      t.precisionDirection = 1;
+      t.feedback = "";
     });
   }
 
@@ -208,6 +214,17 @@ class Level {
       h.time += dt;
       h.x = h.baseX + (h.axis === "x" ? Math.sin(h.time * h.speed) * h.range : 0);
       h.y = h.baseY + (h.axis === "y" ? Math.sin(h.time * h.speed) * h.range : 0);
+    });
+    this.targets.forEach(t => {
+      if (t.repaired) return;
+      t.precision += t.precisionDirection * dt * 0.75;
+      if (t.precision >= 1) {
+        t.precision = 1;
+        t.precisionDirection = -1;
+      } else if (t.precision <= 0) {
+        t.precision = 0;
+        t.precisionDirection = 1;
+      }
     });
   }
 
@@ -291,6 +308,17 @@ class Level {
         ctx.fillStyle = "#ffb650";
         ctx.font = "bold 12px Georgia";
         ctx.fillText(`${Math.floor(t.progress)}%`, 13, 58);
+        ctx.fillStyle = "#1b1d30";
+        ctx.fillRect(-4, 64, 62, 8);
+        ctx.fillStyle = "#65a88a";
+        ctx.fillRect(32, 64, 12, 8);
+        ctx.fillStyle = "#e9d88f";
+        ctx.fillRect(-4 + t.precision * 62 - 3, 60, 6, 16);
+        if (t.feedback) {
+          ctx.fillStyle = t.feedback === "PERFECT" ? "#7ee2a8" : "#ff7567";
+          ctx.font = "bold 11px Georgia";
+          ctx.fillText(t.feedback, -2, -5);
+        }
       }
       ctx.restore();
     }
@@ -419,8 +447,19 @@ class Game {
           Rect(target.x, target.y, target.w, target.h)
         );
         target.active = near;
-        if (near && Input.down("KeyE")) {
-          target.progress += 55 * dt;
+        if (near && Input.consume("KeyE")) {
+          const perfect = target.precision >= 0.52 && target.precision <= 0.72;
+          const valid = target.precision >= 0.46 && target.precision <= 0.78;
+          if (perfect) {
+            target.progress += 40;
+            target.feedback = "PERFECT";
+          } else if (valid) {
+            target.progress += 24;
+            target.feedback = "GOOD";
+          } else {
+            target.progress = Math.max(0, target.progress - 8);
+            target.feedback = "MISS";
+          }
           if (target.progress >= 100) {
             target.progress = 100;
             target.repaired = true;
