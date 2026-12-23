@@ -62,6 +62,9 @@ class AudioSystem {
 
   movement() { this.tone(110, 0.04, "triangle", 0.018); }
   gear() { this.tone(220, 0.10, "square", 0.025); }
+  jump() { this.tone(180, 0.08, "triangle", 0.035); }
+  interface() { this.tone(320, 0.06, "sine", 0.025); }
+  miss() { this.tone(135, 0.16, "sawtooth", 0.04); }
   repair(perfect) { this.tone(perfect ? 660 : 440, perfect ? 0.18 : 0.10, "triangle", 0.055); }
   victory() { [440, 554, 659].forEach((f, i) => setTimeout(() => this.tone(f, 0.28, "triangle", 0.06), i * 140)); }
   failure() { [180, 150, 120].forEach((f, i) => setTimeout(() => this.tone(f, 0.24, "sawtooth", 0.04), i * 160)); }
@@ -695,6 +698,7 @@ class Game {
           } else {
             target.progress = Math.max(0, target.progress - 8);
             target.feedback = "MISS";
+            this.audio.miss();
           }
           this.feedbacks.push({
             x: target.x + 27,
@@ -964,7 +968,10 @@ canvas.addEventListener("click", event => {
   };
 
   if (game.state === "menu") {
-    if (p.x >= 390 && p.x <= 570 && p.y >= 390 && p.y <= 434) game.startLevel(0);
+    if (p.x >= 390 && p.x <= 570 && p.y >= 390 && p.y <= 434) {
+      game.audio.interface();
+      game.startLevel(0);
+    }
     else if (p.x >= 390 && p.x <= 570 && p.y >= 442 && p.y <= 486) game.state = "instructions";
     else if (p.x >= 390 && p.x <= 570 && p.y >= 494 && p.y <= 538) game.state = "settings";
   } else if (game.state === "instructions") {
