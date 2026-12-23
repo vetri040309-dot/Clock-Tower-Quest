@@ -223,11 +223,12 @@ class CollisionSystem {
 }
 
 class Hud {
-  constructor() { this.score = 0; }
-  reset() { this.score = 0; }
+  constructor() { this.score = 0; this.lastReward = 0; }
+  reset() { this.score = 0; this.lastReward = 0; }
   addRepair(feedback = "GOOD") {
     const reward = feedback === "PERFECT" ? 750 : feedback === "GOOD" ? 500 : 300;
     this.score += reward;
+    this.lastReward = reward;
   }
   draw(levelName, objectives, showPrompt, timeRemaining = 0, levelNumber = 1, playerStatus = "Active") {
     ctx.fillStyle = "rgba(12, 14, 31, 0.88)";
@@ -241,6 +242,10 @@ class Hud {
     ctx.font = "14px Georgia";
     ctx.fillStyle = "#ddd9c6";
     ctx.fillText(`Score: ${this.score}   Player: ${playerStatus}`, 34, 59);
+    if (this.lastReward > 0) {
+      ctx.fillStyle = "#7ee2a8";
+      ctx.fillText(`Repair Reward +${this.lastReward}`, 34, 74);
+    }
     ctx.fillStyle = "rgba(244,201,107,0.12)";
     ctx.fillRect(34, 64, 190, 3);
 
