@@ -241,6 +241,8 @@ class Hud {
     ctx.font = "14px Georgia";
     ctx.fillStyle = "#ddd9c6";
     ctx.fillText(`Score: ${this.score}   Player: ${playerStatus}`, 34, 59);
+    ctx.fillStyle = "rgba(244,201,107,0.12)";
+    ctx.fillRect(34, 64, 190, 3);
 
     const minutes = Math.floor(timeRemaining / 60);
     const seconds = Math.ceil(timeRemaining % 60).toString().padStart(2, "0");
@@ -256,6 +258,10 @@ class Hud {
     });
     ctx.fillStyle = "#e9cf91";
     ctx.fillText(status, 240, 50);
+    const completed = objectives.filter(o => o.repaired).length;
+    ctx.fillStyle = "#aab7ce";
+    ctx.font = "bold 11px Georgia";
+    ctx.fillText(`Objectives ${completed}/${objectives.length}`, 820, 67);
     objectives.forEach((o, i) => {
       const bx = 240 + i * 250;
       ctx.fillStyle = "#24263c";
