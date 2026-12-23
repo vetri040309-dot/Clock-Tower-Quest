@@ -83,6 +83,9 @@ class Player {
     this.h = 48;
     this.vx = 0;
     this.vy = 0;
+    this.moveVelocity = 0;
+    this.coyoteTime = 0;
+    this.jumpBuffer = 0;
     this.speed = 220;
     this.jump = 510;
     this.onGround = false;
@@ -650,6 +653,7 @@ class Game {
         p.life -= dt;
       });
       this.particles = this.particles.filter(p => p.life > 0);
+      if (this.particles.length > 80) this.particles.length = 80;
       this.feedbacks.forEach(f => {
         f.y -= 26 * dt;
         f.life -= dt;
@@ -825,7 +829,7 @@ class Game {
     const lines = [
       "Move: A / D or Left / Right Arrow",
       "Jump: W, Up Arrow or Space",
-      "Repair: Hold E near a damaged mechanism",
+      "Repair: Press E near a damaged mechanism",
       "Precision: Press E when the marker reaches the gold zone",
       "Pause / Resume: Escape",
       "Restart current level: R",
