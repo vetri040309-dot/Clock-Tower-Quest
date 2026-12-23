@@ -650,8 +650,9 @@ class Game {
       if (!this.level.isComplete()) {
         this.timeRemaining = Math.max(0, this.timeRemaining - dt);
         if (this.timeRemaining <= 0) {
+          this.timeRemaining = 0;
+          if (this.state !== "defeat") this.audio.failure();
           this.state = "defeat";
-          this.audio.failure();
         }
       }
       this.player.update(dt, this.level.platforms, this.level.stairs);
