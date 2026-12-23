@@ -262,6 +262,11 @@ class Hud {
       ctx.fillRect(bx, 58, 220, 8);
       ctx.fillStyle = o.repaired ? "#65a88a" : "#d39a5a";
       ctx.fillRect(bx, 58, 220 * o.progress / 100, 8);
+      ctx.fillStyle = o.repaired ? "#65a88a" : "#d39a5a";
+      ctx.font = "bold 10px Georgia";
+      ctx.textAlign = "right";
+      ctx.fillText(`${Math.floor(o.progress)}%`, bx + 220, 55);
+      ctx.textAlign = "left";
     });
 
     if (showPrompt) {
