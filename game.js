@@ -430,6 +430,10 @@ class Level {
       t.flash = Math.max(0, t.flash - 0.016);
       ctx.save();
       ctx.translate(t.x, t.y);
+      ctx.fillStyle = t.repaired ? "rgba(101,168,138,0.35)" : "rgba(211,154,90,0.10)";
+      ctx.beginPath();
+      ctx.arc(27, 33, 24 + (t.active ? Math.sin(performance.now() * 0.008) * 3 : 0), 0, Math.PI * 2);
+      ctx.fill();
       if (t.active && !t.repaired) {
         ctx.strokeStyle = "#f4c96b";
         ctx.lineWidth = 2;
@@ -459,6 +463,9 @@ class Level {
         ctx.fillStyle = "#ffb650";
         ctx.font = "bold 12px Georgia";
         ctx.fillText(`${Math.floor(t.progress)}%`, 13, 58);
+          ctx.fillStyle = t.repaired ? "#65a88a" : "#f4c96b";
+          ctx.font = "bold 9px Georgia";
+          ctx.fillText(t.repaired ? "ONLINE" : "STATION", 8, 7);
         ctx.fillStyle = "#1b1d30";
         ctx.fillRect(-4, 64, 62, 8);
         ctx.fillStyle = "#65a88a";
