@@ -950,6 +950,14 @@ class Game {
   drawVictory() {
     ctx.fillStyle = "#101329";
     ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(480, 120);
+    ctx.strokeStyle = "#f4c96b";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(0, 0, 58 + Math.sin(performance.now() * 0.004) * 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
     ctx.fillStyle = "#f4c96b";
     ctx.textAlign = "center";
     ctx.font = "bold 52px Georgia";
@@ -957,6 +965,11 @@ class Game {
     ctx.fillStyle = "#e8dfc1";
     ctx.font = "22px Georgia";
     ctx.fillText(`Final Score: ${this.hud.score}`, 480, 270);
+    const rank = this.hud.score >= 5000 ? "MASTER REPAIRER" :
+      this.hud.score >= 3000 ? "CLOCKKEEPER" : "APPRENTICE";
+    ctx.fillStyle = "#7ee2a8";
+    ctx.font = "bold 18px Georgia";
+    ctx.fillText(`Rank: ${rank}`, 480, 300);
     this.drawButton(390, 330, 180, 44, "REPLAY");
     this.drawButton(390, 382, 180, 44, "MAIN MENU");
     ctx.textAlign = "left";
