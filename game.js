@@ -92,7 +92,7 @@ class Player {
     this.isRepairing = false;
   }
 
-  update(dt, platforms) {
+  update(dt, platforms, stairs = []) {
     const left = Input.down("ArrowLeft") || Input.down("KeyA");
     const right = Input.down("ArrowRight") || Input.down("KeyD");
     const moveDirection = (right ? 1 : 0) - (left ? 1 : 0);
@@ -114,6 +114,18 @@ class Player {
       this.onGround = false;
       this.coyoteTime = 0;
       this.jumpBuffer = 0;
+    }
+
+    const climbing = stairs.some(s => overlap(this, s));
+    if (climbing) {
+      const climbUp = Input.down("ArrowUp") || Input.down("KeyW");
+      const climbDown = Input.down("ArrowDown") || Input.down("KeyS");
+      if (climbUp || climbDown) {
+        this.vy = climbUp ? -150 : 150;
+        this.onGround = false;
+      } else if (this.vy > 0) {
+        this.vy = 0;
+      }
     }
 
     this.vy += 1250 * dt;
@@ -284,6 +296,7 @@ class Level {
       baseY: h.y,
       time: 0
     }));
+    this.stairs = (config.stairs || []).map(s => Rect(s[0], s[1], s[2], s[3]));
   }
 
   reset() {
@@ -397,6 +410,19 @@ class Level {
       ctx.fillRect(p.x + 8, p.y + 8, p.w - 16, Math.max(3, p.h - 12));
       ctx.fillStyle = "#5a4438";
     }
+    ctx.strokeStyle = "#c09b67";
+    ctx.lineWidth = 4;
+    for (const s of this.stairs) {
+      ctx.beginPath();
+      ctx.moveTo(s.x + 8, s.y); ctx.lineTo(s.x + 8, s.y + s.h);
+      ctx.moveTo(s.x + s.w - 8, s.y); ctx.lineTo(s.x + s.w - 8, s.y + s.h);
+      ctx.stroke();
+      for (let y = s.y + 10; y < s.y + s.h; y += 16) {
+        ctx.beginPath();
+        ctx.moveTo(s.x + 8, y); ctx.lineTo(s.x + s.w - 8, y);
+        ctx.stroke();
+      }
+    }
   }
 
   drawTargets() {
@@ -485,6 +511,7 @@ const LEVELS = [
       { x: 260, y: 366, name: "Main Gear" },
       { x: 760, y: 220, name: "Chime Relay" }
     ],
+    stairs: [[560, 280, 28, 130]],
     hazards: []
   }),
   new Level({
@@ -498,6 +525,7 @@ const LEVELS = [
       { x: 320, y: 292, name: "Pendulum Drive" },
       { x: 790, y: 102, name: "Tower Clockwork" }
     ],
+    stairs: [[650, 220, 28, 210], [470, 220, 28, 130]],
     hazards: [
       { x: 430, y: 490, w: 24, h: 24, axis: "x", range: 110, speed: 2.0 },
       { x: 680, y: 390, w: 24, h: 24, axis: "y", range: 70, speed: 2.6 }
@@ -584,7 +612,7 @@ class Game {
           this.audio.failure();
         }
       }
-      this.player.update(dt, this.level.platforms);
+      this.player.update(dt, this.level.platforms, this.level.stairs);
       this.level.update(dt);
       this.player.isRepairing = false;
 
