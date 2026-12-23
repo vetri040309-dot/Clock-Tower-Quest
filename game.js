@@ -391,8 +391,10 @@ class Level {
     ctx.stroke();
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(31, -22);
-    ctx.moveTo(0, 0); ctx.lineTo(-16, 31);
+    const minuteAngle = performance.now() * 0.0002;
+    const hourAngle = performance.now() * 0.00004;
+    ctx.moveTo(0, 0); ctx.lineTo(Math.sin(minuteAngle) * 38, -Math.cos(minuteAngle) * 38);
+    ctx.moveTo(0, 0); ctx.lineTo(Math.sin(hourAngle) * 24, -Math.cos(hourAngle) * 24);
     ctx.stroke();
     ctx.restore();
 
@@ -452,13 +454,17 @@ class Level {
       ctx.arc(27, 33, 15, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#4a342c";
+      ctx.save();
+      ctx.translate(27, 33);
+      ctx.rotate(performance.now() * (t.repaired ? 0.004 : 0.001));
       ctx.beginPath();
       for (let i = 0; i < 8; i++) {
         const a = i * Math.PI / 4;
-        ctx.moveTo(27 + Math.cos(a) * 8, 33 + Math.sin(a) * 8);
-        ctx.lineTo(27 + Math.cos(a) * 14, 33 + Math.sin(a) * 14);
+        ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8);
+        ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
       }
       ctx.stroke();
+      ctx.restore();
       if (!t.repaired) {
         ctx.fillStyle = "#ffb650";
         ctx.font = "bold 12px Georgia";
