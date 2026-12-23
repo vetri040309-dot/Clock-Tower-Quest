@@ -18,7 +18,7 @@ const Input = {
 };
 
 window.addEventListener("keydown", event => {
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyE", "Enter"].includes(event.code)) {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyE", "Enter", "Escape"].includes(event.code)) {
     event.preventDefault();
   }
   if (!Input.keys.has(event.code)) Input.pressed.add(event.code);
@@ -489,6 +489,14 @@ class Game {
   }
 
   update(dt) {
+    if (this.state === "playing" && Input.consume("Escape")) {
+      this.state = "paused";
+      return;
+    }
+    if (this.state === "paused" && Input.consume("Escape")) {
+      this.state = "playing";
+      return;
+    }
     if (this.state === "playing") {
       this.transitionTime = Math.max(0, this.transitionTime - dt);
       this.particles.forEach(p => {
@@ -589,6 +597,7 @@ class Game {
     else if (this.state === "playing") this.drawGame();
     else if (this.state === "victory") this.drawVictory();
     else if (this.state === "defeat") this.drawDefeat();
+    else if (this.state === "paused") this.drawPause();
   }
 
   drawMenu() {
@@ -649,6 +658,8 @@ class Game {
       "Move: A / D or Left / Right Arrow",
       "Jump: W, Up Arrow or Space",
       "Repair: Hold E near a damaged mechanism",
+      "Precision: Press E when the marker reaches the gold zone",
+      "Pause / Resume: Escape",
       "Avoid moving hazards in the Pendulum Chamber",
       "Repair both mechanisms to unlock the next level",
       "Press Enter to continue after a level is complete"
@@ -719,6 +730,23 @@ class Game {
     }
   }
 
+  drawPause() {
+    ctx.fillStyle = "rgba(10,12,26,0.94)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#f4c96b";
+    ctx.textAlign = "center";
+    ctx.font = "bold 48px Georgia";
+    ctx.fillText("PAUSED", 480, 170);
+    ctx.fillStyle = "#e8dfc1";
+    ctx.font = "18px Georgia";
+    ctx.fillText("Press Escape to resume", 480, 210);
+    this.drawButton(390, 260, 180, 44, "RESUME");
+    this.drawButton(390, 312, 180, 44, "INSTRUCTIONS");
+    this.drawButton(390, 364, 180, 44, "RESTART");
+    this.drawButton(390, 416, 180, 44, "MAIN MENU");
+    ctx.textAlign = "left";
+  }
+
   drawDefeat() {
     ctx.fillStyle = "#17101d";
     ctx.fillRect(0, 0, W, H);
@@ -778,5 +806,10 @@ canvas.addEventListener("click", event => {
   } else if (game.state === "defeat") {
     if (p.x >= 390 && p.x <= 570 && p.y >= 320 && p.y <= 364) game.startLevel(game.levelIndex);
     else if (p.x >= 390 && p.x <= 570 && p.y >= 372 && p.y <= 416) game.state = "menu";
+  } else if (game.state === "paused") {
+    if (p.x >= 390 && p.x <= 570 && p.y >= 260 && p.y <= 304) game.state = "playing";
+    else if (p.x >= 390 && p.x <= 570 && p.y >= 312 && p.y <= 356) game.state = "instructions";
+    else if (p.x >= 390 && p.x <= 570 && p.y >= 364 && p.y <= 408) game.startLevel(game.levelIndex);
+    else if (p.x >= 390 && p.x <= 570 && p.y >= 416 && p.y <= 460) game.state = "menu";
   }
 });
