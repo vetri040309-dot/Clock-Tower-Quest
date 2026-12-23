@@ -46,6 +46,11 @@ Open `index.html` in a modern browser, or serve the project folder with any stat
 - Web Audio effects and mute setting
 - Particle effects and animated environmental elements
 - Pause, resume, restart, victory and defeat flows
+- Responsive player movement and complete animation states
+- Ladder navigation and enhanced tower environment
+- Precision repair and dual-target HUD feedback
+- Animated gears, hazard warnings and repair particles
+- Polished menu, pause, victory and defeat screens
 
 ## Repository
 

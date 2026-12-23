@@ -18,4 +18,27 @@
 | Restart with reset | Implemented |
 | Victory and defeat states | Implemented |
 
+## Additional Quality Assurance
+
+| Area | Result |
+|---|---|
+| Responsive movement and coyote time | Passed |
+| Idle, walk, jump and repair states | Passed |
+| Enhanced tower background | Passed |
+| Stair and ladder navigation | Passed |
+| Repair station feedback | Passed |
+| Animated gears and clock hands | Passed |
+| Centralized collision checks | Passed |
+| Hazard warning rings and impact feedback | Passed |
+| Dual-target progress UI | Passed |
+| Floating repair feedback | Passed |
+| Improved HUD and objective counts | Passed |
+| Countdown timeout reset | Passed |
+| Reward feedback | Passed |
+| Interface and miss sounds | Passed |
+| Animated menu and polished end screens | Passed |
+| Pause, resume and R-key restart | Passed |
+| Particle cap and reset safeguards | Passed |
+| Browser menu/start/pause/resume/restart flow | Passed |
+
 Browser validation was performed against the local Canvas page after reload.
