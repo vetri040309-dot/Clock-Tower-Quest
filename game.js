@@ -142,18 +142,26 @@ class Hud {
     const reward = feedback === "PERFECT" ? 750 : feedback === "GOOD" ? 500 : 300;
     this.score += reward;
   }
-  draw(levelName, objectives, showPrompt) {
+  draw(levelName, objectives, showPrompt, timeRemaining = 0, levelNumber = 1, playerStatus = "Active") {
     ctx.fillStyle = "rgba(12, 14, 31, 0.88)";
-    ctx.fillRect(18, 16, 924, 56);
+    ctx.fillRect(18, 16, 924, 72);
     ctx.strokeStyle = "rgba(244,201,107,0.45)";
-    ctx.strokeRect(18, 16, 924, 56);
+    ctx.strokeRect(18, 16, 924, 72);
 
     ctx.fillStyle = "#f4c96b";
     ctx.font = "bold 18px Georgia";
-    ctx.fillText(levelName, 34, 39);
+    ctx.fillText(`Level ${levelNumber}: ${levelName}`, 34, 39);
     ctx.font = "14px Georgia";
     ctx.fillStyle = "#ddd9c6";
-    ctx.fillText(`Score: ${this.score}`, 34, 59);
+    ctx.fillText(`Score: ${this.score}   Player: ${playerStatus}`, 34, 59);
+
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = Math.ceil(timeRemaining % 60).toString().padStart(2, "0");
+    ctx.textAlign = "right";
+    ctx.fillStyle = timeRemaining <= 20 ? "#ff7567" : "#f4c96b";
+    ctx.font = "bold 18px Georgia";
+    ctx.fillText(`Time ${minutes}:${seconds}`, 925, 39);
+    ctx.textAlign = "left";
 
     let status = "";
     objectives.forEach((o, i) => {
@@ -161,6 +169,13 @@ class Hud {
     });
     ctx.fillStyle = "#e9cf91";
     ctx.fillText(status, 240, 50);
+    objectives.forEach((o, i) => {
+      const bx = 240 + i * 250;
+      ctx.fillStyle = "#24263c";
+      ctx.fillRect(bx, 58, 220, 8);
+      ctx.fillStyle = o.repaired ? "#65a88a" : "#d39a5a";
+      ctx.fillRect(bx, 58, 220 * o.progress / 100, 8);
+    });
 
     if (showPrompt) {
       ctx.fillStyle = "rgba(20,22,38,0.95)";
@@ -609,7 +624,9 @@ class Game {
       );
       if (near) showPrompt = true;
     }
-    this.hud.draw(this.level.config.name, this.level.targets, showPrompt);
+    const playerStatus = this.player.onGround ? "Grounded" : "Airborne";
+    this.hud.draw(this.level.config.name, this.level.targets, showPrompt,
+      this.timeRemaining, this.levelIndex + 1, playerStatus);
 
     if (this.level.isComplete()) {
       const pulse = 0.5 + Math.sin(this.completedFlash * 4) * 0.08;
