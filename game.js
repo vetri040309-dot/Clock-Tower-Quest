@@ -342,6 +342,32 @@ class Level {
       ctx.fillRect(x, 84, 8, 456);
     }
 
+    ctx.fillStyle = "rgba(109,82,55,0.35)";
+    for (let y = 170; y < 500; y += 86) {
+      ctx.fillRect(48, y, 864, 4);
+    }
+
+    ctx.strokeStyle = "#4f3d42";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(72, 96); ctx.lineTo(72, 300); ctx.lineTo(116, 300);
+    ctx.moveTo(888, 96); ctx.lineTo(888, 330); ctx.lineTo(842, 330);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(244,201,107,0.035)";
+    ctx.beginPath();
+    ctx.moveTo(levelNumber === 1 ? 760 : 480, 96);
+    ctx.lineTo(levelNumber === 1 ? 620 : 340, 510);
+    ctx.lineTo(levelNumber === 1 ? 820 : 540, 510);
+    ctx.closePath();
+    ctx.fill();
+
+    for (let i = 0; i < 18; i++) {
+      const px = (i * 83 + levelNumber * 37) % 860 + 50;
+      const py = 110 + ((i * 47) % 380);
+      ctx.fillStyle = "rgba(244,201,107,0.24)";
+      ctx.fillRect(px, py, 2, 2);
+    }
+
     // Clock face
     ctx.save();
     ctx.translate(levelNumber === 1 ? 760 : 480, 154);
