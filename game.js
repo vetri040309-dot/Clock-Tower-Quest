@@ -116,7 +116,7 @@ class Player {
       this.jumpBuffer = 0;
     }
 
-    const climbing = stairs.some(s => overlap(this, s));
+    const climbing = stairs.some(s => CollisionSystem.overlaps(this, s));
     if (climbing) {
       const climbUp = Input.down("ArrowUp") || Input.down("KeyW");
       const climbDown = Input.down("ArrowDown") || Input.down("KeyS");
@@ -159,7 +159,7 @@ class Player {
 
   resolvePlatforms(platforms, axis) {
     for (const p of platforms) {
-      if (!overlap(this, p)) continue;
+      if (!CollisionSystem.overlaps(this, p)) continue;
       if (axis === "x") {
         if (this.vx > 0) this.x = p.x - this.w;
         else if (this.vx < 0) this.x = p.x + p.w;
@@ -215,6 +215,10 @@ class Player {
 class CollisionSystem {
   static getBounds(entity) {
     return Rect(entity.x, entity.y, entity.w, entity.h);
+  }
+  static overlaps(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x &&
+      a.y < b.y + b.h && a.y + a.h > b.y;
   }
 }
 
