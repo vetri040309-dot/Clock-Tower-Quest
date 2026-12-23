@@ -340,8 +340,8 @@ class Level {
   }
 
   update(dt) {
-    if ((this.state === "playing" || this.state === "paused" || this.state === "defeat")
-      && Input.consume("KeyR")) {
+    if ((this.state === "playing" || this.state === "paused" || this.state === "defeat") &&
+      Input.consume("KeyR")) {
       this.startLevel(this.levelIndex);
       return;
     }
@@ -922,6 +922,9 @@ class Game {
     ctx.fillStyle = "#e8dfc1";
     ctx.font = "18px Georgia";
     ctx.fillText("Press Escape to resume", 480, 210);
+    ctx.fillStyle = "#aab7ce";
+    ctx.font = "14px Georgia";
+    ctx.fillText("Timer and hazards are paused", 480, 230);
     this.drawButton(390, 260, 180, 44, "RESUME");
     this.drawButton(390, 312, 180, 44, "INSTRUCTIONS");
     this.drawButton(390, 364, 180, 44, "RESTART");
