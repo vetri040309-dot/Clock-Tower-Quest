@@ -935,6 +935,10 @@ class Game {
   drawDefeat() {
     ctx.fillStyle = "#17101d";
     ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = `rgba(223,107,81,${0.12 + Math.sin(performance.now()*0.006)*0.04})`;
+    ctx.beginPath();
+    ctx.arc(480, 120, 46, 0, Math.PI*2);
+    ctx.fill();
     ctx.fillStyle = "#d95d55";
     ctx.textAlign = "center";
     ctx.font = "bold 52px Georgia";
@@ -942,6 +946,9 @@ class Game {
     ctx.fillStyle = "#e8dfc1";
     ctx.font = "22px Georgia";
     ctx.fillText(`Score: ${this.hud.score}`, 480, 270);
+    ctx.fillStyle = "#d7a0a0";
+    ctx.font = "16px Georgia";
+    ctx.fillText("The mechanisms were not repaired before the clock stopped", 480, 294);
     this.drawButton(390, 320, 180, 44, "RESTART");
     this.drawButton(390, 372, 180, 44, "MAIN MENU");
     ctx.textAlign = "left";
