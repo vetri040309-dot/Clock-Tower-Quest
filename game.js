@@ -776,7 +776,10 @@ class Game {
     ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.stroke();
     ctx.strokeStyle = "#c0a66a";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(48, -55); ctx.moveTo(0, 0); ctx.lineTo(-28, 52); ctx.stroke();
+    const menuAngle = performance.now() * 0.00025;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(Math.sin(menuAngle) * 48, -Math.cos(menuAngle) * 48);
+    ctx.moveTo(0, 0); ctx.lineTo(-28, 52); ctx.stroke();
     ctx.restore();
 
     ctx.textAlign = "center";
@@ -786,6 +789,9 @@ class Game {
     ctx.fillStyle = "#e98d48";
     ctx.font = "bold 42px Georgia";
     ctx.fillText("QUEST", 480, 355);
+    ctx.fillStyle = "rgba(232,223,193,0.78)";
+    ctx.font = "14px Georgia";
+    ctx.fillText("RESTORE THE CLOCK • DEFEAT THE HAZARDS", 480, 378);
 
     this.drawButton(390, 390, 180, 44, "PLAY");
     this.drawButton(390, 442, 180, 44, "INSTRUCTIONS");
