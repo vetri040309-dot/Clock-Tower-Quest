@@ -138,7 +138,10 @@ class CollisionSystem {
 class Hud {
   constructor() { this.score = 0; }
   reset() { this.score = 0; }
-  addRepair() { this.score += 500; }
+  addRepair(feedback = "GOOD") {
+    const reward = feedback === "PERFECT" ? 750 : feedback === "GOOD" ? 500 : 300;
+    this.score += reward;
+  }
   draw(levelName, objectives, showPrompt) {
     ctx.fillStyle = "rgba(12, 14, 31, 0.88)";
     ctx.fillRect(18, 16, 924, 56);
@@ -390,6 +393,7 @@ class Game {
     this.last = performance.now();
     this.completedFlash = 0;
     this.instructionsScroll = 0;
+    this.completionAwarded = false;
     this.loadSettings();
     requestAnimationFrame(t => this.loop(t));
   }
@@ -412,8 +416,9 @@ class Game {
     this.level.reset();
     this.player.reset();
     this.player.spawn = { x: 64, y: 398 };
-    this.hud.reset();
+    if (index === 0) this.hud.reset();
     this.completedFlash = 0;
+    this.completionAwarded = false;
     this.state = "playing";
   }
 
@@ -464,13 +469,17 @@ class Game {
             target.progress = 100;
             target.repaired = true;
             target.flash = 1;
-            this.hud.addRepair();
+            this.hud.addRepair(target.feedback);
           }
         }
       }
 
       if (this.level.isComplete()) {
         this.completedFlash += dt;
+        if (!this.completionAwarded) {
+          this.completionAwarded = true;
+          this.hud.score += 1000;
+        }
         if (Input.consume("Enter")) {
           if (this.levelIndex === 0) this.startLevel(1);
           else this.state = "victory";
