@@ -18,7 +18,7 @@ const Input = {
 };
 
 window.addEventListener("keydown", event => {
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyE", "Enter", "Escape"].includes(event.code)) {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space", "KeyE", "Enter", "Escape", "KeyR"].includes(event.code)) {
     event.preventDefault();
   }
   if (!Input.keys.has(event.code)) Input.pressed.add(event.code);
@@ -261,9 +261,19 @@ class Level {
       t.precisionDirection = 1;
       t.feedback = "";
     });
+    this.hazards.forEach(h => {
+      h.time = 0;
+      h.x = h.baseX;
+      h.y = h.baseY;
+    });
   }
 
   update(dt) {
+    if ((this.state === "playing" || this.state === "paused" || this.state === "defeat")
+      && Input.consume("KeyR")) {
+      this.startLevel(this.levelIndex);
+      return;
+    }
     this.hazards.forEach(h => {
       h.time += dt;
       h.x = h.baseX + (h.axis === "x" ? Math.sin(h.time * h.speed) * h.range : 0);
@@ -660,6 +670,7 @@ class Game {
       "Repair: Hold E near a damaged mechanism",
       "Precision: Press E when the marker reaches the gold zone",
       "Pause / Resume: Escape",
+      "Restart current level: R",
       "Avoid moving hazards in the Pendulum Chamber",
       "Repair both mechanisms to unlock the next level",
       "Press Enter to continue after a level is complete"
