@@ -496,6 +496,11 @@ class Level {
     for (const h of this.hazards) {
       ctx.save();
       ctx.translate(h.x, h.y);
+      ctx.strokeStyle = "rgba(223,107,81,0.35)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 34 + Math.sin(h.time * 6) * 8, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.strokeStyle = "#df6b51";
       ctx.lineWidth = 5;
       ctx.beginPath();
@@ -565,6 +570,7 @@ class Game {
     this.audio = new AudioSystem();
     this.particles = [];
     this.transitionTime = 0.6;
+    this.hazardFlash = 0;
     this.loadSettings();
     requestAnimationFrame(t => this.loop(t));
   }
@@ -615,6 +621,7 @@ class Game {
     }
     if (this.state === "playing") {
       this.transitionTime = Math.max(0, this.transitionTime - dt);
+      this.hazardFlash = Math.max(0, this.hazardFlash - dt);
       this.particles.forEach(p => {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
@@ -640,6 +647,7 @@ class Game {
           this.player.y = this.player.spawn.y;
           this.player.vx = 0;
           this.player.vy = 0;
+          this.hazardFlash = 0.35;
         }
       }
 
@@ -814,6 +822,10 @@ class Game {
 
     if (this.transitionTime > 0) {
       ctx.fillStyle = `rgba(244,201,107,${this.transitionTime * 0.12})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (this.hazardFlash > 0) {
+      ctx.fillStyle = `rgba(223,107,81,${this.hazardFlash * 0.8})`;
       ctx.fillRect(0, 0, W, H);
     }
 
