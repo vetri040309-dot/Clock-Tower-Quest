@@ -394,6 +394,7 @@ class Game {
     this.completedFlash = 0;
     this.instructionsScroll = 0;
     this.completionAwarded = false;
+    this.timeRemaining = 150;
     this.loadSettings();
     requestAnimationFrame(t => this.loop(t));
   }
@@ -419,6 +420,7 @@ class Game {
     if (index === 0) this.hud.reset();
     this.completedFlash = 0;
     this.completionAwarded = false;
+    this.timeRemaining = index === 0 ? 150 : 120;
     this.state = "playing";
   }
 
@@ -432,6 +434,12 @@ class Game {
 
   update(dt) {
     if (this.state === "playing") {
+      if (!this.level.isComplete()) {
+        this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+        if (this.timeRemaining <= 0) {
+          this.state = "defeat";
+        }
+      }
       this.player.update(dt, this.level.platforms);
       this.level.update(dt);
 
@@ -478,7 +486,7 @@ class Game {
         this.completedFlash += dt;
         if (!this.completionAwarded) {
           this.completionAwarded = true;
-          this.hud.score += 1000;
+          this.hud.score += 1000 + Math.max(0, Math.ceil(this.timeRemaining));
         }
         if (Input.consume("Enter")) {
           if (this.levelIndex === 0) this.startLevel(1);
@@ -502,6 +510,7 @@ class Game {
     else if (this.state === "settings") this.drawSettings();
     else if (this.state === "playing") this.drawGame();
     else if (this.state === "victory") this.drawVictory();
+    else if (this.state === "defeat") this.drawDefeat();
   }
 
   drawMenu() {
@@ -621,6 +630,21 @@ class Game {
     }
   }
 
+  drawDefeat() {
+    ctx.fillStyle = "#17101d";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#d95d55";
+    ctx.textAlign = "center";
+    ctx.font = "bold 52px Georgia";
+    ctx.fillText("TIME EXPIRED", 480, 210);
+    ctx.fillStyle = "#e8dfc1";
+    ctx.font = "22px Georgia";
+    ctx.fillText(`Score: ${this.hud.score}`, 480, 270);
+    this.drawButton(390, 320, 180, 44, "RESTART");
+    this.drawButton(390, 372, 180, 44, "MAIN MENU");
+    ctx.textAlign = "left";
+  }
+
   drawVictory() {
     ctx.fillStyle = "#101329";
     ctx.fillRect(0, 0, W, H);
@@ -662,5 +686,8 @@ canvas.addEventListener("click", event => {
     } else if (p.x >= 390 && p.x <= 570 && p.y >= 320 && p.y <= 364) game.state = "menu";
   } else if (game.state === "victory") {
     if (p.x >= 390 && p.x <= 570 && p.y >= 330 && p.y <= 374) game.state = "menu";
+  } else if (game.state === "defeat") {
+    if (p.x >= 390 && p.x <= 570 && p.y >= 320 && p.y <= 364) game.startLevel(game.levelIndex);
+    else if (p.x >= 390 && p.x <= 570 && p.y >= 372 && p.y <= 416) game.state = "menu";
   }
 });
